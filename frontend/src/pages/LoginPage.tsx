@@ -43,19 +43,33 @@ export default function LoginPage() {
 
   const dismiss = () => navigate(-1)
 
-  const SA_EMAILS = ['g@luvlab.io', 'gordoncyrus@gmail.com']
-  const SA_PASS = import.meta.env.VITE_SA_PASS || ''
+  const SA_EMAILS  = ['g@luvlab.io', 'gordoncyrus@gmail.com', 'donskills@gmail.com']
+  const ADM_EMAILS = ['kayo@kayo.se']
+  const SA_PASS    = import.meta.env.VITE_SA_PASS    || ''
+  const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASS || ''
 
-  // ── Magic link: ?key=<SA_PASS> auto-logs in as super admin ──────────────────
+  // ── Magic link: ?key=<pass> — super admin or admin ──────────────────────────
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const key = params.get('key')
-    if (key && SA_PASS && key === SA_PASS) {
+    if (!key) return
+
+    if (SA_PASS && key === SA_PASS) {
       login(
         { id: '00', email: 'g@luvlab.io', name: 'Gordon Cyrus', role: 'super_admin', joinedAt: new Date().toISOString() },
         'sa-token'
       )
       toast.success('Welcome, Gordon.')
+      navigate('/dashboard', { replace: true })
+      return
+    }
+
+    if (ADMIN_PASS && key === ADMIN_PASS) {
+      login(
+        { id: 'kayo', email: 'kayo@kayo.se', name: 'Kayo Shekoni', role: 'admin', joinedAt: new Date().toISOString() },
+        'admin-token'
+      )
+      toast.success('Welcome, Kayo.')
       navigate('/dashboard', { replace: true })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,6 +89,20 @@ export default function LoginPage() {
       }
       login({ id: '00', email: emailLower, name: 'Gordon Cyrus', role: 'super_admin', joinedAt: new Date().toISOString() }, 'sa-token')
       toast.success('Welcome, Gordon.')
+      navigate('/dashboard')
+      setLoading(false)
+      return
+    }
+
+    // Admin (Kayo)
+    if (ADM_EMAILS.includes(emailLower)) {
+      if (!ADMIN_PASS || password !== ADMIN_PASS) {
+        toast.error('Invalid credentials')
+        setLoading(false)
+        return
+      }
+      login({ id: 'kayo', email: emailLower, name: 'Kayo Shekoni', role: 'admin', joinedAt: new Date().toISOString() }, 'admin-token')
+      toast.success('Welcome, Kayo.')
       navigate('/dashboard')
       setLoading(false)
       return
